@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct CashCraftApp: App {
+struct CranePurseApp: App {
     @StateObject private var books = Books()
     @Environment(\.scenePhase) private var phase
 
@@ -9,7 +9,7 @@ struct CashCraftApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(books)
-                // A statement shared from another app, or opened with CashCraft in Files.
+                // A statement shared from another app, or opened with the app in Files.
                 .onOpenURL { books.receive([$0]) }
         }
         .onChange(of: phase) { now in

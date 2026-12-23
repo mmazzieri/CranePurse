@@ -1,4 +1,4 @@
-package it.mauromazzieri.cashcraft
+package it.mauromazzieri.cranepurse
 
 import android.content.ContentResolver
 import android.net.Uri

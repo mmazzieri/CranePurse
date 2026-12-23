@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds cashcraft-ffi (crates/ffi) as a static library for the platform Xcode is building:
-# build/rust/<platform>/libcashcraft_ffi.a. Needs rustup with the iOS targets:
+# Builds cranepurse-ffi (crates/ffi) as a static library for the platform Xcode is building:
+# build/rust/<platform>/libcranepurse_ffi.a. Needs rustup with the iOS targets:
 #   rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
 set -eu
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -24,8 +24,8 @@ mkdir -p "$out"
 libs=""
 for target in $targets; do
   # Xcode's own settings would steer cargo's linker and SDK choice; cargo picks its own.
-  env -u SDKROOT -u IPHONEOS_DEPLOYMENT_TARGET cargo build --release -p cashcraft-ffi --target "$target"
-  libs="$libs target/$target/release/libcashcraft_ffi.a"
+  env -u SDKROOT -u IPHONEOS_DEPLOYMENT_TARGET cargo build --release -p cranepurse-ffi --target "$target"
+  libs="$libs target/$target/release/libcranepurse_ffi.a"
 done
 # shellcheck disable=SC2086
-lipo -create $libs -output "$out/libcashcraft_ffi.a"
+lipo -create $libs -output "$out/libcranepurse_ffi.a"

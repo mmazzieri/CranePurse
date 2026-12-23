@@ -146,7 +146,7 @@ final class Books: ObservableObject {
     /// What the last import did.
     @Published var imported: String?
 
-    private let work = DispatchQueue(label: "cashcraft.file")
+    private let work = DispatchQueue(label: "cranepurse.file")
     private let worker = Worker()
 
     init() {

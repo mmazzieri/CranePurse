@@ -1,4 +1,4 @@
-package it.mauromazzieri.cashcraft
+package it.mauromazzieri.cranepurse
 
 import org.json.JSONObject
 
@@ -11,7 +11,7 @@ class CoreException(message: String) : Exception(message)
  */
 object Core {
     init {
-        System.loadLibrary("cashcraft_ffi")
+        System.loadLibrary("cranepurse_ffi")
     }
 
     @JvmStatic

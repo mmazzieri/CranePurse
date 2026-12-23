@@ -1,4 +1,4 @@
-package it.mauromazzieri.cashcraft
+package it.mauromazzieri.cranepurse
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

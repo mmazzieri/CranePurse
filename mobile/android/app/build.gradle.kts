@@ -15,12 +15,12 @@ val rustLibs = layout.buildDirectory.dir("rust/jniLibs")
 val repository = rootDir.resolve("../..")
 
 val buildRust by tasks.registering(Exec::class) {
-    description = "Builds cashcraft-ffi for the phone's processors."
+    description = "Builds cranepurse-ffi for the phone's processors."
     workingDir = repository
     val out = rustLibs.get().asFile.absolutePath
     commandLine(
         "cargo", "ndk", "--platform", "26", "-t", "arm64-v8a", "-t", "x86_64", "-o", out,
-        "build", "--release", "-p", "cashcraft-ffi",
+        "build", "--release", "-p", "cranepurse-ffi",
     )
     inputs.dir(repository.resolve("crates/ffi"))
     inputs.file(repository.resolve("Cargo.lock"))
@@ -29,18 +29,18 @@ val buildRust by tasks.registering(Exec::class) {
 }
 
 // The brand the app is built under: its name, identifier, icons and default service (docs/mobile.md,
-// "Another brand"). CashCraft's own unless `-Pbrand=<file>` or CASHCRAFT_BRAND names another file.
+// "Another brand"). CranePurse's own unless `-Pbrand=<file>` or CRANEPURSE_BRAND names another file.
 class Brand(val appName: String, val applicationId: String, val serviceUrl: String, val icons: File)
 
 fun readBrand(): Brand {
-    val chosen = (findProperty("brand") as String?) ?: System.getenv("CASHCRAFT_BRAND")
-    val file = if (chosen.isNullOrBlank()) rootDir.resolve("brand/cashcraft/brand.properties")
+    val chosen = (findProperty("brand") as String?) ?: System.getenv("CRANEPURSE_BRAND")
+    val file = if (chosen.isNullOrBlank()) rootDir.resolve("../brand/cranepurse/brand.properties")
                else rootDir.resolve(chosen)
     fun wrong(why: String): Nothing = throw GradleException("Brand file $file: $why")
     if (!file.isFile) wrong("there is no such file")
     val p = Properties()
     file.reader(Charsets.UTF_8).use { p.load(it) }
-    val known = setOf("appName", "applicationId", "serviceUrl", "icons")
+    val known = setOf("appName", "applicationId", "bundleId", "serviceUrl", "icons")
     val unknown = p.stringPropertyNames() - known
     if (unknown.isNotEmpty()) wrong("unknown keys ${unknown.sorted()}; the keys are ${known.sorted()}")
     fun need(key: String): String = p.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
@@ -83,7 +83,7 @@ fun resourceText(s: String): String {
 fun javaString(s: String): String = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
-    namespace = "it.mauromazzieri.cashcraft"
+    namespace = "it.mauromazzieri.cranepurse"
     compileSdk = 35
 
     defaultConfig {

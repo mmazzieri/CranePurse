@@ -1,6 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The name the app was built under (generate.sh).
+private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "CranePurse"
+
 /// Two decimals, as amounts are typed in the language in use (Italian or English).
 func show(_ amount: Decimal) -> String {
     let f = NumberFormatter()
@@ -36,7 +39,7 @@ struct RootView: View {
                 ProgressView()
             } else if !books.open {
                 VStack(spacing: 16) {
-                    Text("CashCraft").font(.largeTitle)
+                    Text(appName).font(.largeTitle)
                     Text("Choose the folder that holds your CashCraft data file, or where to make a new one. Close CashCraft on the computer before using the same file on the phone.")
                         .multilineTextAlignment(.center)
                     Button("Choose the folder") { picking = .folder }.buttonStyle(.borderedProminent)

@@ -1,4 +1,4 @@
-package it.mauromazzieri.cashcraft
+package it.mauromazzieri.cranepurse
 
 import android.content.Context
 import android.content.Intent
@@ -72,7 +72,7 @@ data class BooksState(
  * All work runs on the IO dispatcher, one task at a time.
  */
 object Books {
-    private const val PREFS = "cashcraft"
+    private const val PREFS = "cranepurse"
     private const val NEW_NAME = "cashcraft.db"
     private val lock = Mutex()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

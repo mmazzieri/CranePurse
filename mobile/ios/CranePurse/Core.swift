@@ -15,10 +15,10 @@ enum Core {
         var request = fields
         request["op"] = op
         let text = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self)
-        guard let raw = text.withCString({ cashcraft_call($0) }) else {
+        guard let raw = text.withCString({ cranepurse_call($0) }) else {
             throw CoreError(message: "the engine gave no answer")
         }
-        defer { cashcraft_free(raw) }
+        defer { cranepurse_free(raw) }
         let data = Data(String(cString: raw).utf8)
         guard let answer = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw CoreError(message: "the engine's answer could not be read")
