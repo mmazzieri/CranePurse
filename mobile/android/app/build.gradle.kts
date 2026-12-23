@@ -9,7 +9,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The library the app shares with the desktop, built by cargo-ndk from crates/ffi.
+// The library the app shares with the desktop, built by cargo-ndk from crates/ffi. The engine is
+// CashCraft's, at the commit Cargo.toml and Cargo.lock name, so those two files stand for it here.
 val rustLibs = layout.buildDirectory.dir("rust/jniLibs")
 val repository = rootDir.resolve("../..")
 
@@ -22,7 +23,6 @@ val buildRust by tasks.registering(Exec::class) {
         "build", "--release", "-p", "cashcraft-ffi",
     )
     inputs.dir(repository.resolve("crates/ffi"))
-    for (c in listOf("engine")) inputs.dir(repository.resolve("crates/$c"))
     inputs.file(repository.resolve("Cargo.lock"))
     inputs.file(repository.resolve("Cargo.toml"))
     outputs.dir(out)
