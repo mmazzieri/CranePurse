@@ -1,24 +1,24 @@
 //! [`crate::call`] for C and Swift.
 //!
 //! ```c
-//! char *cashcraft_call(const char *request);   // JSON in, JSON out
-//! void cashcraft_free(char *answer);           // every answer, once
+//! char *cranepurse_call(const char *request);   // JSON in, JSON out
+//! void cranepurse_free(char *answer);           // every answer, once
 //! ```
 //!
-//! The header is `mobile/ios/CashCraft/CashCraftCore.h`.
+//! The header is `mobile/ios/CranePurse/CranePurseCore.h`.
 #![allow(unsafe_code)]
 
 use std::ffi::{CStr, CString, c_char};
 
 /// Runs one request. `request` is a NUL-terminated UTF-8 string; a null pointer or text that is
 /// not UTF-8 is answered with an error. The answer is never null and is given back to
-/// [`cashcraft_free`].
+/// [`cranepurse_free`].
 ///
 /// # Safety
 ///
 /// `request` is null or points to a NUL-terminated string that stays valid during the call.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn cashcraft_call(request: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn cranepurse_call(request: *const c_char) -> *mut c_char {
     let input = if request.is_null() {
         None
     } else {
@@ -33,15 +33,15 @@ pub unsafe extern "C" fn cashcraft_call(request: *const c_char) -> *mut c_char {
     CString::new(answer).map_or(std::ptr::null_mut(), CString::into_raw)
 }
 
-/// Frees an answer of [`cashcraft_call`]. A null pointer is ignored.
+/// Frees an answer of [`cranepurse_call`]. A null pointer is ignored.
 ///
 /// # Safety
 ///
-/// `answer` is null or a pointer `cashcraft_call` returned and that was not freed before.
+/// `answer` is null or a pointer `cranepurse_call` returned and that was not freed before.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn cashcraft_free(answer: *mut c_char) {
+pub unsafe extern "C" fn cranepurse_free(answer: *mut c_char) {
     if !answer.is_null() {
-        // SAFETY: the pointer came from `CString::into_raw` in `cashcraft_call` and is freed once.
+        // SAFETY: the pointer came from `CString::into_raw` in `cranepurse_call` and is freed once.
         drop(unsafe { CString::from_raw(answer) });
     }
 }

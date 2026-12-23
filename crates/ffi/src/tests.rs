@@ -7,7 +7,7 @@ struct Dir(PathBuf);
 
 impl Dir {
     fn new(name: &str) -> Dir {
-        let d = std::env::temp_dir().join(format!("cashcraft-ffi-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("cranepurse-ffi-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir(&d).unwrap();
         Dir(d)
@@ -189,10 +189,10 @@ fn hostile_params_never_panic() {
     // SAFETY: a valid string in, and the answer freed once.
     #[allow(unsafe_code)]
     unsafe {
-        let a = crate::c::cashcraft_call(request.as_ptr());
+        let a = crate::c::cranepurse_call(request.as_ptr());
         assert!(std::ffi::CStr::from_ptr(a).to_str().unwrap().contains("\"error\""));
-        crate::c::cashcraft_free(a);
-        assert!(!crate::c::cashcraft_call(std::ptr::null()).is_null());
+        crate::c::cranepurse_free(a);
+        assert!(!crate::c::cranepurse_call(std::ptr::null()).is_null());
     }
 }
 
@@ -307,4 +307,16 @@ fn the_phone_imports_a_statement_it_received() {
         assert!(answer(refused.clone()).get("error").is_some(), "{refused}");
     }
     assert!(!d.file("out.csv").exists());
+}
+
+/// The bridge's own errors come in the language in use: the engine's catalogue does not hold them.
+#[test]
+fn errors_of_the_bridge_are_translated() {
+    use cashcraft_engine::i18n::{Lang, with_lang};
+    let d = Dir::new("language");
+    let request = json!({"op": "settle", "path": d.file("none.db")});
+    let english = with_lang(Lang::En, || answer(request.clone()));
+    let italian = with_lang(Lang::It, || answer(request));
+    assert!(english["error"].is_string() && italian["error"].is_string(), "{english} {italian}");
+    assert_ne!(english, italian);
 }

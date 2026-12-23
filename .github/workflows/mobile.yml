@@ -43,7 +43,7 @@ jobs:
           ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: cashcraft-android-debug
+          name: cranepurse-android-debug
           path: mobile/android/app/build/outputs/apk/debug/*.apk
       - name: Build under another brand and check what reaches the app
         working-directory: mobile/android
@@ -51,7 +51,7 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
           apk=app/build/outputs/apk/debug/app-debug.apk
-          config=app/build/generated/source/buildConfig/debug/it/mauromazzieri/cashcraft/BuildConfig.java
+          config=app/build/generated/source/buildConfig/debug/it/mauromazzieri/cranepurse/BuildConfig.java
           icon=res/mipmap-xxxhdpi-v4/ic_launcher.png
           check() { # brand file, name, identifier, service address
             ./gradlew --no-daemon assembleDebug -Pbrand="$1"
@@ -63,8 +63,8 @@ jobs:
             unzip -p "$apk" "$icon" | cmp - "$(dirname "$1")/res/mipmap-xxxhdpi/ic_launcher.png" \
               || { echo "wrong icon"; exit 1; }
           }
-          check brand/example/brand.properties "Example Ledger" org.example.ledger https://sync.example.org
-          check brand/cashcraft/brand.properties CashCraft it.mauromazzieri.cashcraft ""
+          check ../brand/example/brand.properties "Example Ledger" org.example.ledger https://sync.example.org
+          check ../brand/cranepurse/brand.properties CranePurse it.mauromazzieri.cranepurse ""
 
   ios:
     runs-on: macos-latest
@@ -76,10 +76,24 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Build the app for the simulator
+      - name: Build under another brand and check what reaches the app
         working-directory: mobile/ios
         run: |
-          xcodegen generate
-          xcodebuild -project CashCraft.xcodeproj -scheme CashCraft \
-            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
-            CODE_SIGNING_ALLOWED=NO build
+          build() { # brand file, name, identifier, service address
+            ./generate.sh "$1"
+            xcodebuild -project CranePurse.xcodeproj -scheme CranePurse -derivedDataPath build/xcode \
+              -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
+              CODE_SIGNING_ALLOWED=NO build
+            app=build/xcode/Build/Products/Debug-iphonesimulator/CranePurse.app
+            says() { # key, value
+              got="$(plutil -extract "$1" raw -o - "$app/Info.plist")"
+              [ "$got" = "$2" ] || { echo "wrong $1: $got"; exit 1; }
+            }
+            says CFBundleDisplayName "$2"
+            says CFBundleIdentifier "$3"
+            says ServiceURL "$4"
+            says UTImportedTypeDeclarations.0.UTTypeIdentifier "$3.ofx"
+            [ -f "$app/Assets.car" ] || { echo "no icon"; exit 1; }
+          }
+          build ../brand/example/brand.properties "Example Ledger" org.example.ledger-ios https://sync.example.org
+          build ../brand/cranepurse/brand.properties CranePurse it.mauromazzieri.cranepurse ""

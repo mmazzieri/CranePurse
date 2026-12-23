@@ -12,10 +12,11 @@
 mod android;
 #[cfg(not(target_os = "android"))]
 pub mod c;
+mod text;
 
 use anyhow::{Result, bail};
 use cashcraft_engine::db::Db;
-use cashcraft_engine::i18n::{Lang, lang, set_lang, tr, trf};
+use cashcraft_engine::i18n::{Lang, lang, set_lang};
 use cashcraft_engine::ops;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -71,7 +72,7 @@ const STATEMENT: &[&str] = &["preview_csv", "import_csv"];
 /// are in: the log stays, and [`Request::Settle`] says so before the file is carried.
 fn with_db<T>(path: &Path, body: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
     if !path.is_file() {
-        bail!(tr("there is no data file on the phone"));
+        bail!(text::no_file());
     }
     let (db, _) = Db::open_copy(path, lang())?;
     let out = body(&db)?;
@@ -83,7 +84,7 @@ fn with_db<T>(path: &Path, body: impl FnOnce(&Db) -> Result<T>) -> Result<T> {
 fn settle(path: &Path) -> Result<()> {
     with_db(path, |_| Ok(()))?;
     if beside(path, "-wal").exists() {
-        bail!(tr("the data file is in use"));
+        bail!(text::in_use());
     }
     Ok(())
 }
@@ -111,7 +112,7 @@ fn check(path: &Path) -> Result<()> {
     let mut head = [0u8; 16];
     let whole = std::fs::File::open(path).and_then(|mut f| f.read_exact(&mut head)).is_ok();
     if !whole || &head != b"SQLite format 3\0" {
-        bail!(tr("the file is not a CashCraft data file"));
+        bail!(text::not_a_data_file());
     }
     let conn = rusqlite::Connection::open(path)?;
     let tables: i64 = conn.query_row(
@@ -120,11 +121,11 @@ fn check(path: &Path) -> Result<()> {
         |r| r.get(0),
     )?;
     if tables != 2 {
-        bail!(tr("the file is not a CashCraft data file"));
+        bail!(text::not_a_data_file());
     }
     let state: String = conn.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
     if state != "ok" {
-        bail!(tr("the data file is damaged or not all here yet"));
+        bail!(text::damaged());
     }
     conn.close().map_err(|(_, e)| e)?;
     Ok(())
@@ -149,7 +150,7 @@ fn run(request: Request) -> Result<Value> {
         Request::Lang { lang } => set_lang(if lang.starts_with("it") { Lang::It } else { Lang::En }),
         Request::New { path } => {
             if path.symlink_metadata().is_ok() {
-                bail!(tr("the file is there already"));
+                bail!(text::there_already());
             }
             let (db, _) = Db::open(&path)?;
             db.conn.close().map_err(|(_, e)| e)?;
@@ -163,16 +164,16 @@ fn run(request: Request) -> Result<Value> {
         Request::Settle { path } => settle(&path)?,
         Request::Call { path, tool, args } => {
             if !ALLOWED.contains(&tool.as_str()) {
-                bail!(trf("unknown operation \"{name}\"", &[("name", &tool)]));
+                bail!(text::unknown_operation(&tool));
             }
             return with_db(&path, |db| ops::call_in_cents(db, &tool, &args));
         }
         Request::Statement { path, file, tool, mut args } => {
             if !STATEMENT.contains(&tool.as_str()) {
-                bail!(trf("unknown operation \"{name}\"", &[("name", &tool)]));
+                bail!(text::unknown_operation(&tool));
             }
             if !file.is_file() || file == path {
-                bail!(tr("the statement could not be read"));
+                bail!(text::unreadable_statement());
             }
             match args.as_object_mut() {
                 Some(a) => {

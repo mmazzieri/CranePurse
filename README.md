@@ -4,7 +4,7 @@ The phone app for your personal finances: accounts, transactions, transfers and 
 
 CranePurse is a native app on Android (Kotlin, Jetpack Compose) and iOS (SwiftUI), over CashCraft's engine in Rust. It keeps only what makes sense on a phone; reports, imports of every kind and the rest of the books stay on the computer. What it does, how it shares the file with the computer and how to build it: [docs/mobile.md](docs/mobile.md).
 
-Status: the app is being moved here from CashCraft, where it was started. Until the move is complete it still builds and shows itself as CashCraft.
+Status: the app started in CashCraft and was moved here; it is not in the stores yet.
 
 Anyone may publish the app under another name, icon, identifier and synchronisation address, from a file kept outside this repository: see "Another brand" in [docs/mobile.md](docs/mobile.md).
 

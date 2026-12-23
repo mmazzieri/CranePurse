@@ -6,8 +6,9 @@ CranePurse is the phone app of CashCraft (https://github.com/mmazzieri/CashCraft
 
 | File | Source | License |
 |---|---|---|
-| The phone apps' icons in `mobile/` (except the example brand's) | Scaled from `assets/app-icon/cashcraft-source.png` of CashCraft, made by Mauro Mazzieri with Google Gemini (image generation, November 2026) | MIT OR Apache-2.0 |
-| `mobile/android/brand/example/res/` (a white ring on a blue tile: the example brand's icon) | Drawn by a script for CashCraft | MIT OR Apache-2.0 |
+| `assets/cranepurse-source.jpeg` (an engraved crane with a coin purse on a plum tile) | Made for CranePurse by Mauro Mazzieri with Google Gemini (image generation, December 2026) | MIT OR Apache-2.0 |
+| `mobile/brand/cranepurse/res/` (the app's icons) | Scaled from it by `tools/icons.py` | MIT OR Apache-2.0 |
+| `mobile/brand/example/res/` (a white ring on a blue tile: the example brand's icon) | Drawn by a script for this project | MIT OR Apache-2.0 |
 
 ## Dependencies
 

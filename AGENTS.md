@@ -8,6 +8,7 @@ Notes for people and coding agents working on CranePurse, the phone app of CashC
 - The phone works on a private copy of the shared data file and never replaces a shared file that is not the one it read ([docs/mobile.md](docs/mobile.md)).
 - Requests to the bridge are hostile input: capped sizes and errors, never a panic.
 - Checks: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check licenses bans sources`; the `Mobile` workflow builds both apps. `unsafe` is forbidden, except in `crates/ffi/src/android.rs` and `crates/ffi/src/c.rs`, each block with its `// SAFETY:` comment; `unwrap`, `expect`, `panic`, `todo`, `unreachable` and `unimplemented` are denied outside tests. No `allow` attributes.
+- Icons: `python3 tools/icons.py` after a change to `assets/cranepurse-source.jpeg`.
 - Licenses: dependencies and assets only under the license allowlist of the Craft apps, checked by `cargo deny check`. Record every addition in `ATTRIBUTION.md`.
 - Clean room: no code, text, icons or assets from proprietary products. Do not name other products in the interface.
 - Departures from the shared rules: rule 9 and 10 (an app should not depend on another app's crates; git dependencies only from storytold), because the engine is CashCraft's and one copy of it is kept; rule 11, because the screens are Kotlin and Swift, as the phones' own interfaces need.
