@@ -93,6 +93,13 @@ struct Incoming: Identifiable {
     var present = 0
     var likely: [Likely] = []
 
+    /// Imported as soon as it arrives, with nothing to ask: an account it goes into, a trial that would import it,
+    /// and no row that may be in the books already. A new account is always asked about.
+    var direct: Bool {
+        guard case .account = destination else { return false }
+        return failure == nil && refused == nil && adding != nil && likely.isEmpty
+    }
+
     var ready: Bool {
         guard failure == nil, refused == nil else { return false }
         switch destination {
@@ -190,7 +197,14 @@ final class Books: ObservableObject {
     /// Statements shared from another app or picked in Files: each is read and, when its account is known, tried.
     func receive(_ urls: [URL]) {
         var got: [Incoming] = []
-        run { w in got = try w.receive(urls) } done: { $0.incoming.append(contentsOf: got) }
+        run { w in got = try w.receive(urls) } done: { b in
+            // Shared on its own and nothing to ask: imported at once, and the result is said.
+            if b.incoming.isEmpty, !got.isEmpty, got.allSatisfy(\.direct) {
+                b.importDirectly(got)
+            } else {
+                b.incoming.append(contentsOf: got)
+            }
+        }
     }
 
     /// The account a statement goes into: a trial says what would be imported there.
@@ -226,7 +240,22 @@ final class Books: ObservableObject {
         }
     }
 
-    private func run(_ body: @escaping (Worker) throws -> Void, done: @escaping (Books) -> Void = { _ in }) {
+    /// Imports statements that need no question; one that stops is shown in the list, to be seen and tried again.
+    private func importDirectly(_ items: [Incoming]) {
+        var said = ""
+        run { w in said = try w.importAll(items) } done: { b in
+            items.forEach { try? FileManager.default.removeItem(at: $0.file) }
+            b.imported = said
+        } failed: { b in
+            b.incoming.append(contentsOf: items)
+        }
+    }
+
+    private func run(
+        _ body: @escaping (Worker) throws -> Void,
+        done: @escaping (Books) -> Void = { _ in },
+        failed: @escaping (Books) -> Void = { _ in }
+    ) {
         busy = true
         let worker = self.worker
         work.async {
@@ -239,7 +268,12 @@ final class Books: ObservableObject {
                 self.shown = shown
                 self.open = open
                 if let notice = shown.notice { self.notice = notice }
-                if let failure { self.error = failure } else { done(self) }
+                if let failure {
+                    self.error = failure
+                    failed(self)
+                } else {
+                    done(self)
+                }
                 self.ready = true
             }
         }
